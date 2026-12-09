@@ -58,19 +58,22 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 | A17 | Same search term, same result | `hammer` returns the same products whichever request path the UI uses | Contradicted: 6 via the search path, 7 via the filtered path |
 | A18 | Parent category | Choosing it includes its subcategories | Ticking Hand Tools sent 8 category ids |
 | A19 | Slider after a search | The slider does not change by itself | Contradicted: it moved from 1-200 to 0-100 after searching |
+| A20 | Default price range on page load | The page starts with the full price range, so no product is hidden unless the shopper chooses a range | Contradicted: loaded at 1-100 and hid products over $100 (Q14) |
+| A21 | Result count | The count shown equals the number of products listed across all pages | Not tested |
+| A22 | Rentals | Search and filter treat rentals the same way. The filtered request sends `is_rental=false`, the search request does not | Unconfirmed, to ask the product owner |
 
 ## 4. Risks (ranked, riskiest first)
 
 | # | Risk | Likelihood | Impact | Why | Test idea |
 |---|---|---|---|---|---|
 | R1 | The same search term returns different products depending on the request path used | High | High | `hammer` gave 6 (no Sledgehammer) via search and 7 via the filtered request. Shoppers miss products | Compare both paths for several terms |
+| R8 | The price slider shows or applies a range the shopper did not choose, hiding products | High | High | Slider changed from 1-200 to 0-100 after a search, and loaded at 1-100 untouched. A name sort then left out products over $100, confirmed by moving the slider to 200 | Reload with the slider untouched, sort by name, check the last page for products above the slider maximum |
 | R2 | Price filter wrong exactly at the boundary | Medium | High | Boundaries are where range bugs hide, prices are money. Not tested yet | Use a real product price P, set min = max = P |
 | R3 | Search misses products that contain the term | Medium | High | Sledgehammer not returned for `hammer` | Search terms that sit inside longer names |
 | R4 | UI and API disagree for the same query | Medium | High | Evidence of a mismatch already | Same query in both, compare names and order |
 | R5 | Live site is not the release (v2.5 vs 2.4) | Medium | High | Findings may not apply to what ships | Ask the product owner, state in the recommendation |
 | R6 | Sort wrong across pages (gaps, repeats, wrong order) | Low | High | Passed at one page break, not tested at all of them | Walk every page of a price sort |
 | R7 | Combined search, category and price returns products that break a criterion | Medium | High | Combination logic is where filters fail | Apply all and check each result against each criterion |
-| R8 | The price slider shows or applies a range the shopper did not choose, hiding products | High | High | Slider changed from 1-200 to 0-100 after a search, and loaded at 1-100 untouched. A name sort then left out products over $100 | Reload with the slider untouched, sort by name, check the last page for products above the slider maximum |
 | R9 | Parent category and subcategory handling is wrong | Medium | Medium | Hand Tools sent 8 ids | Compare results for a parent against its subcategories |
 | R10 | Invalid price input causes errors or wrong results | Low | Medium | Slider limits input but the API may not | Odd values through the API |
 | R11 | Catalogue changes break tests and results | High | Medium | Catalogue and ids changed during the day | Read data from the API at test time |
@@ -142,6 +145,16 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 | QA-04 | Out-of-stock handling | Find an out-of-stock product, search and sort it | Behaves like any product, clearly marked | Q13 | UI | N |
 | QA-05 | Category list versus categories data | Compare the menu with the categories data | Same categories | Brief S2 | UI and API | N |
 
+### Added after the gap review
+
+| ID | Scenario | Steps | Expected result | Source | Layer | Automate |
+|---|---|---|---|---|---|---|
+| SO-11 | Equal prices across pages | Price sort where several products share a price (read prices at runtime), walk every page | Each product exactly once, none skipped at a page break | Brief S3, A13 | API | N |
+| FL-14 | Page beyond the last, and a negative page | Request `page` past `last_page`, then `page=-1` | An empty list or a clear error, never an error page or repeated products | A7 | API | N |
+| SR-11 | Multi-word search | Search `claw hammer` | Products matching both words are returned, no error | A2, A3, PO Q3 | API | N |
+| QA-06 | Count matches the list | Search and filter, compare the count shown with `total` and the products across all pages | The numbers are equal | A21, Brief S4 | UI and API | N |
+| QA-07 | Rentals treated consistently | Compare search and filter results for a term that has rental products | Same treatment on both paths | A22, PO | API | N |
+
 ## 6. Test data and environment
 
 **Environment:** the live Toolshop site and its API. No release candidate is available, so everything rests on the live site matching release 2.4. The footer shows v2.5, built 2026-11-26, so this is stated in the recommendation and put to the product owner (Q11). If it cannot be confirmed, the recommendation is conditional.
@@ -171,6 +184,7 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 
 **Hold** if any of these is true:
 - A search returns different products depending on the request path (R1, R3), for example `hammer` missing Sledgehammer, and the product owner confirms the missing product should appear.
+- The page applies a price range the shopper did not choose and hides products because of it (R8, A20), for example the default 1-100 hiding products over $100.
 - The price filter includes or excludes products wrongly at a boundary.
 - A sort gives the wrong order, or only sorts one page.
 - Search, category and price combined returns a product that breaks a criterion.
@@ -194,5 +208,5 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 ## Open items
 - Confirm the parameter names in Swagger (read from the Network tab so far).
 - Confirm the request method for the search call.
-- Confirm sort values for name and CO₂ rating.
+- Confirm the sort value for CO₂ rating. Name sort is confirmed: `name,asc` and `name,desc`.
 - Update assumptions after the product owner's answers.
