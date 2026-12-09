@@ -1,4 +1,4 @@
-# Test Plan: Toolshop 2.4, Product Search, Filter and Sort
+﻿# Test Plan: Toolshop 2.4, Product Search, Filter and Sort
 
 **Status:** v0.3, Thu 10 Dec 2026. Checked against the product owner's answers (changes listed at the end).
 **Author:** QA
@@ -123,7 +123,7 @@ Checked against the product owner's answers on 10 Dec. "PO" means settled by tho
 | FL-10 | Search plus category plus price | Apply all three | Every result satisfies all three | PO (A8), Brief S1-S2 | API | Y |
 | FL-11 | Filter that matches nothing | A range containing no products | A clear no-results message | PO (A5) | UI | N |
 | FL-12 | Reset | Apply filters, then reset | Full list returns | A15 | UI | N |
-| FL-13 | Default price range hides nothing | Load the page, change nothing, sort by name, walk to the last page | No product is hidden by a range the shopper did not choose: products above the slider maximum are either shown or the slider clearly states the range | Brief S4, A15, A20 | UI and API | Y |
+| FL-13 | Default price range hides nothing. **Run by hand 10 Dec: FAIL (DEF-02).** Slider loaded at 1-100 and the list ended at Wood Saw. [At 100](evidence/FL-13-slider-100.png), [at 200](evidence/FL-13-slider-200.png) | Load the page, change nothing, sort by name, walk to the last page | No product is hidden by a range the shopper did not choose | Brief S4, A15, A20 | UI and API | Y |
 
 ### Sort
 
