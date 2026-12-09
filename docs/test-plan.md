@@ -70,7 +70,7 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 | R5 | Live site is not the release (v2.5 vs 2.4) | Medium | High | Findings may not apply to what ships | Ask the product owner, state in the recommendation |
 | R6 | Sort wrong across pages (gaps, repeats, wrong order) | Low | High | Passed at one page break, not tested at all of them | Walk every page of a price sort |
 | R7 | Combined search, category and price returns products that break a criterion | Medium | High | Combination logic is where filters fail | Apply all and check each result against each criterion |
-| R8 | The price slider changes by itself after a search | Medium | Medium | Moved from 1-200 to 0-100 without action, which may hide results | Search, then read the slider and the request |
+| R8 | The price slider shows or applies a range the shopper did not choose, hiding products | High | High | Slider changed from 1-200 to 0-100 after a search, and loaded at 1-100 untouched. A name sort then left out products over $100 | Reload with the slider untouched, sort by name, check the last page for products above the slider maximum |
 | R9 | Parent category and subcategory handling is wrong | Medium | Medium | Hand Tools sent 8 ids | Compare results for a parent against its subcategories |
 | R10 | Invalid price input causes errors or wrong results | Low | Medium | Slider limits input but the API may not | Odd values through the API |
 | R11 | Catalogue changes break tests and results | High | Medium | Catalogue and ids changed during the day | Read data from the API at test time |
@@ -115,6 +115,7 @@ Each is checked against the product owner's answers tomorrow. "Q" refers to the 
 | FL-10 | Search plus category plus price | Apply all three | Every result satisfies all three | A8, Brief S1-S2 | API | Y |
 | FL-11 | Filter that matches nothing | A range containing no products | A clear no-results message | A5 | UI | N |
 | FL-12 | Reset | Apply filters, then reset | Full list returns | A15 | UI | N |
+| FL-13 | Default price range hides nothing | Load the page, change nothing, sort by name, walk to the last page | No product is hidden by a range the shopper did not choose: products above the slider maximum are either shown or the slider clearly states the range | Brief S4, A15, PO Q14 | UI and API | Y |
 
 ### Sort
 
