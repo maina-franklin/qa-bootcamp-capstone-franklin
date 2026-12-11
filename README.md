@@ -5,7 +5,7 @@ Playwright tests against the live Toolshop site and API, which stand in for rele
 ## Run the tests
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
 npx playwright test
 ```
@@ -26,6 +26,8 @@ Needs Node.js and internet access. No `.env` is needed for the default URLs.
 - Search is automated for one term only (`hammer`), and rentals are left out of the comparison.
 - Mobile, cross-browser, accessibility, load and security testing.
 - SR-02 is marked as an expected failure, so it would not report a second missing product.
+
+The release decision is in the [release recommendation](docs/release-recommendation.md).
 
 Scenario-by-scenario status is in the [test plan](docs/test-plan.md#what-was-run).
 
