@@ -1,71 +1,39 @@
-# QA Bootcamp Week 2 Starter
+# Toolshop 2.4 tests: product search, filter and sort
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
+Playwright tests against the live Toolshop site and API, which stand in for release 2.4.
 
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
+## Run the tests
 
-There are no tests in this repo. You will write them during the week.
+```bash
+npm install
+npx playwright install chromium
+npx playwright test
+```
 
-## Prerequisites
+Needs Node.js and internet access. No `.env` is needed for the default URLs.
 
-Install these before you start:
+## What the suite covers
 
-- [Node.js](https://nodejs.org/) (the current LTS version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/)
+| Test | Layer | Checks |
+| --- | --- | --- |
+| Smoke | UI | The home page loads |
+| SR-02 | UI, with data from the API | Searching `hammer` shows every product with `hammer` in its name |
+| SR-03 | API | `/products/search` and `/products?q=` return the same products for `hammer` |
 
-## Setup
+## What it doesn't cover
 
-Run these steps in order from a terminal.
+- No automated tests for filtering or sorting, including the price boundary (FL-06).
+- Search is automated for one term only (`hammer`), and rentals are left out of the comparison.
+- Mobile, cross-browser, accessibility, load and security testing.
+- SR-02 is marked as an expected failure, so it would not report a second missing product.
 
-1. Clone the repo and open the folder:
+Scenario-by-scenario status is in the [test plan](docs/test-plan.md#what-was-run).
 
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
+## Known defects
 
-2. Install the dependencies:
+| Defect | Severity | Problem | In the suite |
+| --- | --- | --- | --- |
+| [DEF-01](docs/defects.md) | High | Searching `hammer` misses Sledgehammer | SR-02 and SR-03, expected failures (`test.fail`) |
+| [DEF-02](docs/defects.md) | High | The default price range hides products over $100 | Not automated. Found by hand (FL-13) |
 
-   ```bash
-   npm install
-   ```
-
-3. Install the Chromium browser for Playwright:
-
-   ```bash
-   npx playwright install chromium
-   ```
-
-4. Copy `.env.example` to `.env`:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
-
-5. Check that your setup works:
-
-   ```bash
-   npm run check
-   ```
-
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
-
-> **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
-
-## Folders
-
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Your Playwright tests. It is empty for now; you will add tests during the week. |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
-
-## Scripts
-
-- `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+While DEF-01 is present, the expected failures are reported as passed. Once it is fixed they are reported as failed: remove the `test.fail` line then.

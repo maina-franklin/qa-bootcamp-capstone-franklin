@@ -1,6 +1,6 @@
 ﻿# Test Plan: Toolshop 2.4, Product Search, Filter and Sort
 
-**Status:** v0.3, Thu 10 Dec 2026. Checked against the product owner's answers (changes listed at the end).
+**Status:** v0.4, Fri 11 Dec 2026. Updated to show what was automated, tested by hand and skipped (see [What was run](#what-was-run)).
 **Author:** QA
 **Release:** Friday. The live site stands in for the release (see section 6).
 
@@ -97,7 +97,7 @@ Checked against the product owner's answers on 10 Dec. "PO" means settled by tho
 | ID | Scenario | Steps | Expected result | Source | Layer | Automate |
 |---|---|---|---|---|---|---|
 | SR-01 | Exact name (positive) | Read a product name from the API at runtime, search it | That product is in the results, and the page shows a count | Brief S1 | UI | Y |
-| SR-02 | Term inside a longer name | Search `hammer` | Sledgehammer is included, since its name contains the term | PO (A2) | API | Y |
+| SR-02 | Term inside a longer name | Search `hammer` | Sledgehammer is included, since its name contains the term | PO (A2) | UI | Y |
 | SR-03 | Same term, both request paths | Search `hammer` via search, then via `/products` with `q` | Same set of products | PO (A2), A17, Brief S4 | API | Y |
 | SR-04 | Partial name | Search the first three letters of a known product | The known product is included | PO (A2) | API | Y |
 | SR-05 | Case insensitivity | Search lower, UPPER and Mixed case | Identical results | PO (A1) | API | Y |
@@ -159,6 +159,33 @@ Checked against the product owner's answers on 10 Dec. "PO" means settled by tho
 | SR-11 | Multi-word search | Search `claw hammer` | Products matching both words are returned, no error | PO (A2), A3 | API | N |
 | QA-06 | Count matches the list | Search and filter, compare the count shown with `total` and the products across all pages | The numbers are equal | A21, Brief S4 | UI and API | N |
 | QA-07 | Rentals treated consistently | Compare search and filter results for a term that has rental products | Same treatment on both paths | A22 | API | N |
+
+## What was run
+
+The "Automate" column above is the original intention. This is what happened.
+
+| Status | Count | Scenarios |
+|---|---|---|
+| Automated | 2 | SR-02, SR-03 |
+| By hand, complete | 1 | FL-13 |
+| By hand, partly (seen during exploration) | 8 | SR-05, SR-06, SR-10, FL-04, SO-01, SO-05, SO-08, SO-09 |
+| Skipped | 32 | SR-01, SR-04, SR-07, SR-08, SR-09, SR-11, FL-01, FL-02, FL-03, FL-05 to FL-12, FL-14, SO-02, SO-03, SO-04, SO-06, SO-07, SO-10, SO-11, QA-01 to QA-07 |
+
+| ID | Result |
+|---|---|
+| SR-02 | Fails: DEF-01 |
+| SR-03 | Fails: DEF-01 |
+| FL-13 | Fails: DEF-02 |
+| SR-05 | `hammer` and `HAMMER` both gave 6 in the UI. Mixed case and API not checked |
+| SR-06 | No-results message seen. Count of 0 not recorded |
+| SR-10 | Slider changed from 1-200 to 0-100 after a search. Expected result rests on A19 (open) |
+| FL-04 | Results came from either category. Duplicates not recorded |
+| SO-01 | Order matched on one list |
+| SO-05 | Price sort passed at one page break only |
+| SO-08 | Sort held with the slider at 0-200. Category change not recorded |
+| SO-09 | A re-check passed after one early run showed no change |
+
+A smoke test (home page loads) is also automated. It has no scenario ID.
 
 ## 6. Test data and environment
 
