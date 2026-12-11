@@ -9,3 +9,5 @@
 ### What it suggested that I would leave out, and why
 - A special character test now: the product owner requires it, but my higher risks come first with the time I have.
 - More search terms: they would mostly repeat DEF-01 before it is fixed.
+## Fri 11 Dec 2026: AI 
+-Didn't use AI
